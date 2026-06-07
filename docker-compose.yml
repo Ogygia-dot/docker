@@ -1,0 +1,44 @@
+services:
+  # Database (PostgreSQL)
+  db:
+    image: postgres:15-alpine
+    container_name: erp-db
+    environment:
+      POSTGRES_DB: hotelos_housekeeping    # Baza nomi
+      POSTGRES_USER: postgres        # User
+      POSTGRES_PASSWORD: firuzbek        # Parol
+    ports:
+      - "5432:5432"
+    networks:
+      - erp-network
+
+  # Backend
+  backend:
+    build: ./erp
+    container_name: erp-backend
+    ports:
+      - "8080:8080"
+    environment:
+      # E'tibor bering: endi "localhost" emas, "db" (konteyner nomi) orqali ulanamiz
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://db:5432/hotelos_housekeeping
+      - SPRING_DATASOURCE_USERNAME=postgres
+      - SPRING_DATASOURCE_PASSWORD=firuzbek
+    depends_on:
+      - db
+    networks:
+      - erp-network
+
+  # Frontend
+  frontend:
+    build: ./frontend
+    container_name: erp-frontend
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    networks:
+      - erp-network
+
+networks:
+  erp-network:
+    driver: bridge

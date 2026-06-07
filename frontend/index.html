@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wholesale ERP/WMS Cloud Portal</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+<div id="auth-portal" class="auth-container">
+    <div class="auth-card">
+        <h2><i class="fa-solid fa-cloud"></i> Wholesale ERP Portal</h2>
+        <p>Enterprise Business Management System</p>
+
+        <form id="login-form">
+            <div class="form-group">
+                <label>Corporate Email</label>
+                <input type="email" id="login-email" required>
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" id="login-password" required>
+            </div>
+            <button type="submit" class="btn-primary">Access System</button>
+            <p class="auth-switch">No access? <a href="#" onclick="toggleAuth('register')">Register here</a></p>
+        </form>
+
+        <form id="register-form" style="display: none;">
+            <div class="form-group">
+                <label>Full Name</label>
+                <input type="text" id="reg-name" required>
+            </div>
+            <div class="form-group">
+                <label>Corporate Email</label>
+                <input type="email" id="reg-email" required>
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" id="reg-password" required>
+            </div>
+            <button type="submit" class="btn-primary">Register Account</button>
+            <p class="auth-switch">Already registered? <a href="#" onclick="toggleAuth('login')">Login here</a></p>
+        </form>
+        <div id="auth-error" class="error-msg"></div>
+    </div>
+</div>
+
+<div id="app-portal" class="app-container" style="display: none;">
+
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <h3><i class="fa-solid fa-layer-group"></i> Cloud ERP</h3>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="#" onclick="showModule('dashboard')" class="active" id="nav-dashboard"><i class="fa-solid fa-chart-line"></i> System Dashboard</a>
+            <a href="#" onclick="showModule('wms')" id="nav-wms"><i class="fa-solid fa-boxes-stacked"></i> WMS (Inventory)</a>
+            <a href="#" onclick="showModule('erp')" id="nav-erp"><i class="fa-solid fa-file-invoice"></i> ERP (Orders)</a>
+            <a href="#" onclick="showModule('crm')" id="nav-crm"><i class="fa-solid fa-users"></i> CRM (Customers)</a>
+        </nav>
+    </aside>
+
+    <main class="main-content">
+        <header class="topbar">
+            <div class="system-status">
+                <span class="status-indicator online"></span> System Online
+            </div>
+            <div class="user-profile">
+                <span id="user-display-name">Welcome, User</span>
+                <button onclick="logout()" class="btn-secondary btn-sm"><i class="fa-solid fa-right-from-bracket"></i> Logout</button>
+            </div>
+        </header>
+
+        <div class="module-content">
+
+            <section id="module-dashboard" class="module active">
+                <h2>Business Overview</h2>
+                <div class="summary-cards">
+                    <div class="card">
+                        <h4>Total Inventory</h4>
+                        <div class="value" id="dash-inv">1,245</div>
+                        <span class="badge success">Optimal</span>
+                    </div>
+                    <div class="card">
+                        <h4>Active Wholesale Customers</h4>
+                        <div class="value" id="dash-crm">84</div>
+                        <span class="badge primary">Growing</span>
+                    </div>
+                    <div class="card">
+                        <h4>Pending ERP Orders</h4>
+                        <div class="value" id="dash-erp">12</div>
+                        <span class="badge warning">Action Required</span>
+                    </div>
+                </div>
+
+                <div class="system-health-panel mt-2">
+                    <h3>Cloud System Status</h3>
+                    <div class="health-grid">
+                        <div class="health-item">Frontend App: <span class="badge success">Online</span></div>
+                        <div class="health-item">Backend API: <span class="badge success">Online</span></div>
+                        <div class="health-item">PostgreSQL DB: <span class="badge success">Online</span></div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="module-wms" class="module">
+                <div class="header-action">
+                    <h2>Warehouse Stock Management</h2>
+                    <button class="btn-primary" onclick="toggleDispatch()"><i class="fa-solid fa-truck-ramp-box"></i> View Dispatch List (<span id="dispatch-count">0</span>)</button>
+                </div>
+
+                <div class="table-container">
+                    <table class="enterprise-table">
+                        <thead>
+                        <tr>
+                            <th>SKU</th>
+                            <th>Inventory Item</th>
+                            <th>Category</th>
+                            <th>Warehouse Location</th>
+                            <th>Stock Level</th>
+                            <th>Action</th>
+                        </tr>
+                        </thead>
+                        <tbody id="inventory-table-body">
+                        </tbody>
+                    </table>
+                </div>
+
+                <div id="dispatch-panel" class="side-panel" style="display:none;">
+                    <h3>Current Dispatch List</h3>
+                    <div id="dispatch-items"></div>
+                    <button class="btn-success mt-2" onclick="processDispatch()"><i class="fa-solid fa-check"></i> Create Warehouse Dispatch</button>
+                    <button class="btn-secondary mt-2" onclick="toggleDispatch()">Close</button>
+                </div>
+            </section>
+
+            <section id="module-erp" class="module">
+                <h2>ERP Order Processing</h2>
+                <div class="table-container">
+                    <table class="enterprise-table">
+                        <thead>
+                        <tr>
+                            <th>Order ID</th>
+                            <th>Date</th>
+                            <th>Customer Entity</th>
+                            <th>Total Value</th>
+                            <th>Invoice Status</th>
+                        </tr>
+                        </thead>
+                        <tbody id="erp-table-body">
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="module-crm" class="module">
+                <h2>Customer Relationship Management</h2>
+                <div class="table-container">
+                    <table class="enterprise-table">
+                        <thead>
+                        <tr>
+                            <th>Company Name</th>
+                            <th>Contact Person</th>
+                            <th>Email Address</th>
+                            <th>Customer Tier</th>
+                            <th>Account Status</th>
+                        </tr>
+                        </thead>
+                        <tbody id="crm-table-body">
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+        </div>
+    </main>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
